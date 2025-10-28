@@ -1,0 +1,294 @@
+/* Custom CSS for Yolcu Sensin */
+
+/* Modern Theme Colors - Daha Yumuşak */
+:root {
+  --holiday-blue: #3B82F6;
+  --holiday-green: #22C55E;
+  --holiday-yellow: #EAB308;
+  --holiday-red: #F87171;
+  --holiday-purple: #A78BFA;
+  --holiday-pink: #F472B6;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--holiday-blue);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--holiday-purple);
+}
+
+/* Daha sade gradientler */
+.bg-holiday-gradient {
+  background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+}
+
+.bg-holiday-gradient-green {
+  background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+}
+
+.bg-holiday-gradient-warm {
+  background: linear-gradient(135deg, #FEFCE8, #FEF9C3);
+}
+
+/* Card hover effects */
+.holiday-card {
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.holiday-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Button styles - Daha sade */
+.btn-holiday {
+  background: var(--holiday-blue);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-holiday:hover {
+  background: var(--holiday-purple);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-holiday:active {
+  transform: translateY(0);
+}
+
+/* Density level colors */
+.density-sakin {
+  background-color: var(--holiday-green);
+  color: white;
+}
+
+.density-orta {
+  background-color: var(--holiday-yellow);
+  color: white;
+}
+
+.density-kalabalik {
+  background-color: var(--holiday-red);
+  color: white;
+}
+
+/* Map container */
+.map-container {
+  height: 500px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Form styles */
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--holiday-blue);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+.form-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: white;
+  transition: all 0.3s ease;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--holiday-blue);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+/* Loading animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Floating action button */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--holiday-blue), var(--holiday-purple));
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 30;
+}
+
+.fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Toast notifications */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  z-index: 50;
+  animation: slideInRight 0.3s ease;
+}
+
+.toast-success {
+  background-color: var(--holiday-green);
+}
+
+.toast-error {
+  background-color: var(--holiday-red);
+}
+
+.toast-warning {
+  background-color: var(--holiday-yellow);
+}
+
+.toast-info {
+  background-color: var(--holiday-blue);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .map-container {
+    height: 400px;
+  }
+  
+  .fab {
+    bottom: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+  
+  .toast {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    padding: 12px 16px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-break {
+    page-break-after: always;
+  }
+}
+
+/* Accessibility improvements */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus styles */
+.focus-visible:focus {
+  outline: 2px solid var(--holiday-blue);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .holiday-card {
+    border: 2px solid #000;
+  }
+  
+  .btn-holiday {
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Modern Radio Button Styles */
+.density-option input[type="radio"]:checked + div {
+  border-color: #3B82F6 !important;
+  background-color: #EFF6FF !important;
+}
+
+.density-option input[type="radio"]:checked + div .w-5 {
+  border-color: #3B82F6 !important;
+  background-color: #3B82F6 !important;
+}

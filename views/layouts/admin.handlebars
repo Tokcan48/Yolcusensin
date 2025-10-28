@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if title}}{{title}} - {{/if}}Yolcu Sensin Admin</title>
+    <meta name="description" content="Yolcu Sensin Admin Paneli">
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    
+    <script>
+        // TailwindCSS konfigürasyonu
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'holiday-blue': '#0EA5E9',
+                        'holiday-green': '#10B981',
+                        'holiday-yellow': '#F59E0B',
+                        'holiday-red': '#EF4444',
+                        'holiday-purple': '#8B5CF6',
+                        'holiday-pink': '#EC4899'
+                    },
+                    fontFamily: {
+                        'holiday': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 font-holiday">
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50 hidden">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-holiday-blue"></div>
+    </div>
+
+    <!-- Admin Layout -->
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white flex-shrink-0">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-700">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-bold">Admin Panel</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="mt-6">
+                <div class="px-3 space-y-1">
+                    <a href="/admin" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{#if (eq currentPage 'dashboard')}}bg-holiday-blue text-white{{else}}text-gray-300 hover:bg-gray-700 hover:text-white{{/if}}">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                    <a href="/admin/contributions" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{#if (eq currentPage 'contributions')}}bg-holiday-blue text-white{{else}}text-gray-300 hover:bg-gray-700 hover:text-white{{/if}}">
+                        <i class="fas fa-users mr-3"></i>
+                        Katkı Yönetimi
+                    </a>
+                    <a href="/admin/locations" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{#if (eq currentPage 'locations')}}bg-holiday-blue text-white{{else}}text-gray-300 hover:bg-gray-700 hover:text-white{{/if}}">
+                        <i class="fas fa-map-marker-alt mr-3"></i>
+                        Lokasyon Yönetimi
+                    </a>
+                    <a href="/admin/analytics" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{#if (eq currentPage 'analytics')}}bg-holiday-blue text-white{{else}}text-gray-300 hover:bg-gray-700 hover:text-white{{/if}}">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        Analitikler
+                    </a>
+                    <a href="/admin/settings" class="flex items-center px-3 py-2 text-sm font-medium rounded-md {{#if (eq currentPage 'settings')}}bg-holiday-blue text-white{{else}}text-gray-300 hover:bg-gray-700 hover:text-white{{/if}}">
+                        <i class="fas fa-cog mr-3"></i>
+                        Ayarlar
+                    </a>
+                </div>
+
+                <!-- Divider -->
+                <div class="mt-6 px-3">
+                    <div class="border-t border-gray-700"></div>
+                </div>
+
+                <!-- External Links -->
+                <div class="px-3 mt-6 space-y-1">
+                    <a href="/" class="flex items-center px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white rounded-md">
+                        <i class="fas fa-external-link-alt mr-3"></i>
+                        Ana Site
+                    </a>
+                    <a href="/admin/logout" class="flex items-center px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white rounded-md">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        Çıkış Yap
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Bar -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl font-semibold text-gray-800">{{title}}</h1>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <!-- Admin Info -->
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">{{admin.fullName}}</p>
+                                    <p class="text-xs text-gray-500">{{admin.role}}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Notifications -->
+                            <button class="relative p-2 text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-bell text-lg"></i>
+                                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 overflow-y-auto bg-gray-50">
+                <div class="p-6">
+                    {{{body}}}
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    {{#if success}}
+    <div id="success-message" class="fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>{{success}}</span>
+        </div>
+    </div>
+    {{/if}}
+    
+    {{#if error}}
+    <div id="error-message" class="fixed top-20 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span>{{error}}</span>
+        </div>
+    </div>
+    {{/if}}
+
+    <!-- Scripts -->
+    <script src="/js/admin.js"></script>
+    
+    <script>
+        // Auto-hide messages
+        setTimeout(function() {
+            const successMsg = document.getElementById('success-message');
+            const errorMsg = document.getElementById('error-message');
+            if (successMsg) successMsg.style.display = 'none';
+            if (errorMsg) errorMsg.style.display = 'none';
+        }, 5000);
+
+        // Loading spinner functions
+        function showLoading() {
+            document.getElementById('loading-spinner').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-spinner').classList.add('hidden');
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-20 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

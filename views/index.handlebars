@@ -1,0 +1,377 @@
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-blue-200 via-blue-100 to-indigo-100 py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
+                Tatil Yoğunluk Haritası
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-600 mb-12 leading-relaxed">
+                Gerçek zamanlı verilerle tatil planlarınızı optimize edin.<br/>
+                Binlerce tatilci ile deneyim paylaşımı.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="/harita" class="inline-flex items-center px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+                    <i class="fas fa-map mr-3 text-xl"></i>
+                    Haritayı Görüntüle
+                </a>
+                <a href="#survey" class="inline-flex items-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl border-2 border-blue-600 shadow hover:bg-blue-50 transition-all duration-200 transform hover:-translate-y-1">
+                    <i class="fas fa-plus mr-3 text-xl"></i>
+                    Katkıda Bulun
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Survey Section -->
+<section id="survey" class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                Hızlı Anket
+            </h2>
+            <p class="text-lg text-gray-600">
+                Bulunduğunuz bölgenin yoğunluk durumunu paylaşın
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-10 shadow-xl border border-gray-100">
+            <form id="survey-form" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Şehir -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-city mr-2 text-blue-600"></i>Şehir *
+                        </label>
+                        <input type="text" name="city" required 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Örn: İstanbul">
+                    </div>
+
+                    <!-- İlçe -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i>İlçe *
+                        </label>
+                        <input type="text" name="district" required 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Örn: Kadıköy">
+                    </div>
+
+                    <!-- Mahalle -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-home mr-2 text-blue-600"></i>Mahalle
+                        </label>
+                        <input type="text" name="neighborhood" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Opsiyonel">
+                    </div>
+                </div>
+
+                <!-- Yoğunluk Durumu -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-5">
+                        <i class="fas fa-users mr-2 text-blue-600"></i>Yoğunluk Durumu *
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <label class="density-option group cursor-pointer">
+                            <input type="radio" name="densityLevel" value="sakin" required class="sr-only">
+                            <div class="p-5 border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 mr-3 group-hover:border-green-500"></div>
+                                    <div class="font-bold text-lg">Sakin</div>
+                                </div>
+                                <div class="text-sm text-gray-600 ml-8">Az insan</div>
+                            </div>
+                        </label>
+                        
+                        <label class="density-option group cursor-pointer">
+                            <input type="radio" name="densityLevel" value="orta" required class="sr-only">
+                            <div class="p-5 border-2 border-gray-200 rounded-xl hover:border-yellow-500 hover:bg-yellow-50 transition-all duration-200">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 mr-3 group-hover:border-yellow-500"></div>
+                                    <div class="font-bold text-lg">Orta</div>
+                                </div>
+                                <div class="text-sm text-gray-600 ml-8">Normal kalabalık</div>
+                            </div>
+                        </label>
+                        
+                        <label class="density-option group cursor-pointer">
+                            <input type="radio" name="densityLevel" value="kalabalik" required class="sr-only">
+                            <div class="p-5 border-2 border-gray-200 rounded-xl hover:border-red-500 hover:bg-red-50 transition-all duration-200">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 mr-3 group-hover:border-red-500"></div>
+                                    <div class="font-bold text-lg">Kalabalık</div>
+                                </div>
+                                <div class="text-sm text-gray-600 ml-8">Çok insan</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Mekan Bilgileri (Opsiyonel) -->
+                <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-8 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-map-pin mr-3 text-blue-600 text-xl"></i>Mekan Bilgileri (Opsiyonel)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Mekan Adı</label>
+                            <input type="text" name="placeName" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                                   placeholder="Örn: Güneş Plajı">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Mekan Türü</label>
+                            <select name="placeType" 
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all">
+                                <option value="">Seçiniz</option>
+                                <option value="plaj">🏖️ Plaj</option>
+                                <option value="otel">🏨 Otel</option>
+                                <option value="restoran">🍽️ Restoran</option>
+                                <option value="cafe">☕ Cafe</option>
+                                <option value="park">🌳 Park</option>
+                                <option value="müze">🏛️ Müze</option>
+                                <option value="alışveriş">🛍️ Alışveriş</option>
+                                <option value="diğer">📍 Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">Açıklama</label>
+                        <textarea name="placeDescription" rows="3" 
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                                  placeholder="Mekan hakkında kısa bilgi..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center pt-4">
+                    <button type="submit" class="inline-flex items-center px-12 py-4 bg-blue-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+                        <i class="fas fa-paper-plane mr-3 text-xl"></i>
+                        Katkıda Bulun
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                Neden Yolcu Sensin?
+            </h2>
+            <p class="text-lg text-gray-600">
+                Gerçek zamanlı verilerle tatil deneyiminizi optimize edin
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="holiday-card bg-white rounded-xl p-8 text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-map-marked-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-4">Gerçek Zamanlı Harita</h3>
+                <p class="text-gray-600">
+                    Anlık yoğunluk verileriyle hangi bölgelerin sakin, hangilerinin kalabalık olduğunu görün.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="holiday-card bg-white rounded-xl p-8 text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-holiday-green to-holiday-blue rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-users text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-4">Topluluk Katkısı</h3>
+                <p class="text-gray-600">
+                    Binlerce tatilci tarafından paylaşılan gerçek deneyimler ve yoğunluk bilgileri.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="holiday-card bg-white rounded-xl p-8 text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-holiday-yellow to-holiday-red rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-4">Mobil Uyumlu</h3>
+                <p class="text-gray-600">
+                    Telefonunuzdan kolayca erişin ve tatil sırasında anlık bilgi alın.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Contributions Section -->
+{{#if recentContributions.length}}
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                Son Katkılar
+            </h2>
+            <p class="text-lg text-gray-600">
+                Diğer tatilcilerden gelen güncel bilgiler
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {{#each recentContributions}}
+            <div class="holiday-card bg-white rounded-xl p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-white text-sm"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="font-semibold text-gray-800">{{locationString}}</h3>
+                            <p class="text-sm text-gray-500">{{formatDate createdAt}}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-sm text-white {{#if (eq densityLevel 'sakin')}}density-sakin{{/if}}{{#if (eq densityLevel 'orta')}}density-orta{{/if}}{{#if (eq densityLevel 'kalabalik')}}density-kalabalik{{/if}}">
+                        {{densityLevelText}}
+                    </span>
+                </div>
+                {{#if placeName}}
+                <div class="mt-3 pt-3 border-t border-gray-100">
+                    <p class="text-sm text-gray-600">
+                        <i class="fas fa-map-pin mr-1"></i>{{placeName}}
+                        {{#if placeType}}<span class="text-gray-400">({{placeType}})</span>{{/if}}
+                    </p>
+                </div>
+                {{/if}}
+            </div>
+            {{/each}}
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="/bolgeler" class="btn-holiday">
+                <i class="fas fa-eye mr-2"></i>Tüm Katkıları Görüntüle
+            </a>
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- Popular Locations Section -->
+{{#if popularLocations.length}}
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                Popüler Bölgeler
+            </h2>
+            <p class="text-lg text-gray-600">
+                En çok katkı alan tatil bölgeleri
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {{#each popularLocations}}
+            <div class="holiday-card bg-white rounded-xl p-6 text-center">
+                <div class="w-12 h-12 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-map-marker-alt text-white"></i>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">{{locationString}}</h3>
+                <div class="mb-3">
+                    <span class="px-2 py-1 rounded text-xs text-white {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
+                        {{#if (eq averageDensity 'sakin')}}Sakin{{/if}}{{#if (eq averageDensity 'orta')}}Orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}Kalabalık{{/if}}
+                    </span>
+                </div>
+                <p class="text-sm text-gray-600">{{totalContributions}} katkı</p>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- Statistics Section -->
+{{#if todayAnalytics}}
+<section class="py-16 bg-gradient-to-r from-holiday-blue to-holiday-purple text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                Bugünün İstatistikleri
+            </h2>
+            <p class="text-xl text-blue-100">
+                Güncel platform aktiviteleri
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold mb-2">{{todayAnalytics.dailyStats.totalContributions}}</div>
+                <div class="text-blue-100">Toplam Katkı</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold mb-2">{{todayAnalytics.dailyStats.uniqueVisitors}}</div>
+                <div class="text-blue-100">Benzersiz Ziyaretçi</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold mb-2">{{todayAnalytics.dailyStats.newLocations}}</div>
+                <div class="text-blue-100">Yeni Lokasyon</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold mb-2">{{todayAnalytics.dailyStats.newPlaces}}</div>
+                <div class="text-blue-100">Yeni Mekan</div>
+            </div>
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<!-- CTA Section -->
+<section class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
+            Tatil Planlarınızı Optimize Edin
+        </h2>
+        <p class="text-lg text-gray-600 mb-8">
+            Gerçek zamanlı yoğunluk verileriyle en iyi tatil deneyimini yaşayın
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/harita" class="btn-holiday">
+                <i class="fas fa-map mr-2"></i>Haritayı Keşfet
+            </a>
+            <a href="/bolgeler" class="btn-holiday border-2 border-holiday-blue text-holiday-blue hover:bg-holiday-blue hover:text-white">
+                <i class="fas fa-search mr-2"></i>Bölgeleri Ara
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+// Radio button styling
+document.addEventListener('DOMContentLoaded', function() {
+    const radioButtons = document.querySelectorAll('input[name="densityLevel"]');
+    
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Remove active class from all labels
+            document.querySelectorAll('label').forEach(label => {
+                label.classList.remove('bg-opacity-30');
+                const radioDiv = label.querySelector('.density-radio');
+                if (radioDiv) {
+                    radioDiv.classList.remove('bg-white');
+                }
+            });
+            
+            // Add active class to selected label
+            if (this.checked) {
+                const label = this.closest('label');
+                label.classList.add('bg-opacity-30');
+                const radioDiv = label.querySelector('.density-radio');
+                if (radioDiv) {
+                    radioDiv.classList.add('bg-white');
+                }
+            }
+        });
+    });
+});
+</script>

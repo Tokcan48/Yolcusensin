@@ -1,0 +1,390 @@
+<!-- Page Header -->
+<section class="bg-gradient-to-r from-holiday-blue to-holiday-purple text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">
+                <i class="fas fa-map-marker-alt mr-3"></i>Bölgeler
+            </h1>
+            <p class="text-xl text-blue-100">
+                Detaylı lokasyon bilgileri ve mekanlar
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="bg-white py-8 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row gap-4 items-center">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Şehir Seçin</label>
+                <select id="city-filter" class="form-select">
+                    <option value="">Tüm Şehirler</option>
+                    {{#each cities}}
+                    <option value="{{this}}" {{#if (eq this ../selectedCity)}}selected{{/if}}>{{this}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-2">İlçe Seçin</label>
+                <select id="district-filter" class="form-select">
+                    <option value="">Tüm İlçeler</option>
+                </select>
+            </div>
+            <div class="flex-shrink-0">
+                <button id="filter-btn" class="btn-holiday mt-6">
+                    <i class="fas fa-search mr-2"></i>Filtrele
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Locations Grid -->
+<section class="py-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {{#if locations.length}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {{#each locations}}
+            <div class="holiday-card bg-white rounded-xl p-6 border border-gray-200">
+                <!-- Location Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-white"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="font-semibold text-gray-800">{{locationString}}</h3>
+                            <p class="text-sm text-gray-500">{{formatDate updatedAt}}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-sm text-white {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
+                        {{#if (eq averageDensity 'sakin')}}Sakin{{/if}}{{#if (eq averageDensity 'orta')}}Orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}Kalabalık{{/if}}
+                    </span>
+                </div>
+
+                <!-- Density Stats -->
+                <div class="mb-4">
+                    <h4 class="text-sm font-medium text-gray-700 mb-2">Yoğunluk Dağılımı</h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Sakin</span>
+                            <div class="flex items-center">
+                                <div class="w-20 h-2 bg-gray-200 rounded-full mr-2">
+                                    <div class="h-2 bg-green-500 rounded-full" style="width: {{#if totalContributions}}{{#if (gt totalContributions 0)}}{{multiply (divide densityData.sakin totalContributions) 100}}{{else}}0{{/if}}{{else}}0{{/if}}%"></div>
+                                </div>
+                                <span class="text-sm font-medium">{{densityData.sakin}}</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Orta</span>
+                            <div class="flex items-center">
+                                <div class="w-20 h-2 bg-gray-200 rounded-full mr-2">
+                                    <div class="h-2 bg-yellow-500 rounded-full" style="width: {{#if totalContributions}}{{#if (gt totalContributions 0)}}{{multiply (divide densityData.orta totalContributions) 100}}{{else}}0{{/if}}{{else}}0{{/if}}%"></div>
+                                </div>
+                                <span class="text-sm font-medium">{{densityData.orta}}</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Kalabalık</span>
+                            <div class="flex items-center">
+                                <div class="w-20 h-2 bg-gray-200 rounded-full mr-2">
+                                    <div class="h-2 bg-red-500 rounded-full" style="width: {{#if totalContributions}}{{#if (gt totalContributions 0)}}{{multiply (divide densityData.kalabalik totalContributions) 100}}{{else}}0{{/if}}{{else}}0{{/if}}%"></div>
+                                </div>
+                                <span class="text-sm font-medium">{{densityData.kalabalik}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Places -->
+                {{#if places.length}}
+                <div class="mb-4">
+                    <h4 class="text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-map-pin mr-1"></i>Mekanlar ({{places.length}})
+                    </h4>
+                    <div class="space-y-2">
+                        {{#each places}}
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-sm font-medium text-gray-800">{{name}}</span>
+                                <span class="text-xs text-gray-500 ml-2">({{type}})</span>
+                            </div>
+                            {{#if rating}}
+                            <div class="flex items-center">
+                                {{#times rating}}
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                {{/times}}
+                            </div>
+                            {{/if}}
+                        </div>
+                        {{/each}}
+                    </div>
+                </div>
+                {{/if}}
+
+                <!-- Actions -->
+                <div class="flex justify-between items-center pt-4 border-t border-gray-200">
+                    <span class="text-sm text-gray-500">
+                        <i class="fas fa-chart-bar mr-1"></i>{{totalContributions}} katkı
+                    </span>
+                    <button onclick="viewLocationDetails('{{_id}}')" class="btn-holiday text-sm px-4 py-2">
+                        <i class="fas fa-eye mr-1"></i>Detaylar
+                    </button>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-8 flex justify-center">
+            <nav class="flex items-center space-x-2">
+                <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="px-3 py-2 text-sm font-medium text-white bg-holiday-blue border border-holiday-blue rounded-md">
+                    1
+                </button>
+                <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    2
+                </button>
+                <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    3
+                </button>
+                <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </nav>
+        </div>
+        {{else}}
+        <!-- Empty State -->
+        <div class="text-center py-16">
+            <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-map-marker-alt text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Henüz Lokasyon Bulunmuyor</h3>
+            <p class="text-gray-600 mb-6">
+                {{#if selectedCity}}
+                "{{selectedCity}}" şehrinde henüz lokasyon bulunmuyor.
+                {{else}}
+                Henüz hiç lokasyon eklenmemiş.
+                {{/if}}
+            </p>
+            <a href="/harita" class="btn-holiday">
+                <i class="fas fa-plus mr-2"></i>İlk Katkıyı Siz Yapın
+            </a>
+        </div>
+        {{/if}}
+    </div>
+</section>
+
+<!-- Location Details Modal -->
+<div id="location-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Lokasyon Detayları</h3>
+            <button onclick="closeLocationModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="location-details-content">
+            <!-- Content will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+// Regions page JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    setupFilters();
+    loadDistricts();
+});
+
+function setupFilters() {
+    const cityFilter = document.getElementById('city-filter');
+    const districtFilter = document.getElementById('district-filter');
+    const filterBtn = document.getElementById('filter-btn');
+    
+    // City filter change
+    cityFilter.addEventListener('change', function() {
+        loadDistricts(this.value);
+    });
+    
+    // Filter button click
+    filterBtn.addEventListener('click', function() {
+        const city = cityFilter.value;
+        const district = districtFilter.value;
+        
+        let url = '/bolgeler?';
+        if (city) url += `city=${encodeURIComponent(city)}`;
+        if (district) url += `&district=${encodeURIComponent(district)}`;
+        
+        window.location.href = url;
+    });
+}
+
+async function loadDistricts(city) {
+    const districtFilter = document.getElementById('district-filter');
+    
+    if (!city) {
+        districtFilter.innerHTML = '<option value="">Tüm İlçeler</option>';
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/districts/${encodeURIComponent(city)}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            districtFilter.innerHTML = '<option value="">Tüm İlçeler</option>' +
+                result.data.map(district => `<option value="${district}">${district}</option>`).join('');
+        }
+    } catch (error) {
+        console.error('Error loading districts:', error);
+    }
+}
+
+async function viewLocationDetails(locationId) {
+    try {
+        showLoading();
+        const response = await fetch(`/api/location/${locationId}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            showLocationModal(result.data);
+        } else {
+            showToast('Lokasyon detayları yüklenirken hata oluştu.', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading location details:', error);
+        showToast('Lokasyon detayları yüklenirken hata oluştu.', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function showLocationModal(location) {
+    const modal = document.getElementById('location-modal');
+    const content = document.getElementById('location-details-content');
+    
+    content.innerHTML = `
+        <div class="space-y-6">
+            <!-- Location Info -->
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-2">${location.locationString}</h4>
+                <div class="flex items-center space-x-4">
+                    <span class="px-3 py-1 rounded-full text-sm text-white ${getDensityClass(location.averageDensity)}">
+                        ${getDensityText(location.averageDensity)}
+                    </span>
+                    <span class="text-sm text-gray-600">
+                        <i class="fas fa-chart-bar mr-1"></i>${location.totalContributions} katkı
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Density Chart -->
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Yoğunluk Dağılımı</h4>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Sakin</span>
+                        <div class="flex items-center">
+                            <div class="w-32 h-3 bg-gray-200 rounded-full mr-3">
+                                <div class="h-3 bg-green-500 rounded-full" style="width: ${(location.densityData.sakin / location.totalContributions * 100)}%"></div>
+                            </div>
+                            <span class="text-sm font-medium w-8 text-right">${location.densityData.sakin}</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Orta</span>
+                        <div class="flex items-center">
+                            <div class="w-32 h-3 bg-gray-200 rounded-full mr-3">
+                                <div class="h-3 bg-yellow-500 rounded-full" style="width: ${(location.densityData.orta / location.totalContributions * 100)}%"></div>
+                            </div>
+                            <span class="text-sm font-medium w-8 text-right">${location.densityData.orta}</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Kalabalık</span>
+                        <div class="flex items-center">
+                            <div class="w-32 h-3 bg-gray-200 rounded-full mr-3">
+                                <div class="h-3 bg-red-500 rounded-full" style="width: ${(location.densityData.kalabalik / location.totalContributions * 100)}%"></div>
+                            </div>
+                            <span class="text-sm font-medium w-8 text-right">${location.densityData.kalabalik}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Places -->
+            ${location.places && location.places.length > 0 ? `
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3">
+                        <i class="fas fa-map-pin mr-1"></i>Mekanlar (${location.places.length})
+                    </h4>
+                    <div class="space-y-3">
+                        ${location.places.map(place => `
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h5 class="font-medium text-gray-800">${place.name}</h5>
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">${place.type}</span>
+                                </div>
+                                ${place.description ? `<p class="text-sm text-gray-600 mb-2">${place.description}</p>` : ''}
+                                ${place.rating ? `
+                                    <div class="flex items-center">
+                                        <div class="flex items-center mr-2">
+                                            ${Array.from({length: place.rating}, (_, i) => '<i class="fas fa-star text-yellow-400 text-xs"></i>').join('')}
+                                        </div>
+                                        <span class="text-xs text-gray-500">${place.rating}/5</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+            
+            <!-- Actions -->
+            <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button onclick="closeLocationModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                    Kapat
+                </button>
+                <button onclick="contributeToLocation('${location._id}')" class="btn-holiday">
+                    <i class="fas fa-plus mr-1"></i>Katkıda Bulun
+                </button>
+            </div>
+        </div>
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function closeLocationModal() {
+    document.getElementById('location-modal').classList.add('hidden');
+}
+
+function contributeToLocation(locationId) {
+    closeLocationModal();
+    // Redirect to map with location focus
+    window.location.href = `/harita?location=${locationId}`;
+}
+
+// Helper functions
+function getDensityClass(density) {
+    const classMap = {
+        'sakin': 'density-sakin',
+        'orta': 'density-orta',
+        'kalabalik': 'density-kalabalik'
+    };
+    return classMap[density] || 'density-sakin';
+}
+
+function getDensityText(density) {
+    const textMap = {
+        'sakin': 'Sakin',
+        'orta': 'Orta',
+        'kalabalik': 'Kalabalık'
+    };
+    return textMap[density] || 'Sakin';
+}
+</script>

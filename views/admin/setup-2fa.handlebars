@@ -1,0 +1,121 @@
+<!-- 2FA Setup Page -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">2FA Kurulumu</h1>
+    <p class="text-gray-600">İki faktörlü doğrulama kurulumu</p>
+</div>
+
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-xl shadow-sm p-8">
+        <!-- Instructions -->
+        <div class="mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Kurulum Adımları</h3>
+            <ol class="list-decimal list-inside space-y-3 text-gray-600">
+                <li>Authenticator uygulamasını telefonunuza yükleyin (Google Authenticator, Microsoft Authenticator vb.)</li>
+                <li>Aşağıdaki QR kodu tarayın veya secret key'i manuel olarak girin</li>
+                <li>Uygulamadan gelen 6 haneli kodu girin</li>
+                <li>Doğrulama yapıldıktan sonra 2FA etkinleştirilecektir</li>
+            </ol>
+        </div>
+
+        <!-- QR Code -->
+        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+            <div class="text-center">
+                <img src="{{qrCodeUrl}}" alt="QR Code" class="mx-auto mb-4 w-48 h-48">
+                <p class="text-sm text-gray-600 mb-2">Secret Key (Yedek için kaydedin):</p>
+                <div class="bg-white border border-gray-300 rounded-lg p-4 mb-4">
+                    <code class="text-sm font-mono text-gray-800">{{secret}}</code>
+                </div>
+                <button onclick="copySecret()" class="text-sm text-holiday-blue hover:text-holiday-purple">
+                    <i class="fas fa-copy mr-1"></i>Secret Key'i Kopyala
+                </button>
+            </div>
+        </div>
+
+        <!-- Verification Form -->
+        <form id="verify-2fa-form" class="space-y-6">
+            <input type="hidden" name="secret" value="{{secret}}">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    6 Haneli Doğrulama Kodu
+                </label>
+                <input type="text" name="token" required maxlength="6" 
+                       class="w-full form-input text-center text-2xl tracking-widest"
+                       placeholder="000000">
+                <p class="text-sm text-gray-500 mt-2">
+                    Authenticator uygulamanızdan gelen 6 haneli kodu girin
+                </p>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button type="submit" class="btn-holiday flex-1">
+                    <i class="fas fa-check mr-2"></i>2FA'yı Etkinleştir
+                </button>
+                <a href="/admin/settings" class="px-6 py-3 text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg">
+                    İptal
+                </a>
+            </div>
+        </form>
+
+        <!-- Warning -->
+        <div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
+                <div class="text-sm text-yellow-800">
+                    <p class="font-medium mb-1">Önemli:</p>
+                    <p>Secret key'i güvenli bir yerde saklayın. Cihazınızı kaybederseniz bu key ile hesabınıza erişebilirsiniz.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-focus on token input
+    const tokenInput = document.querySelector('input[name="token"]');
+    if (tokenInput) {
+        tokenInput.focus();
+    }
+});
+
+function copySecret() {
+    const secret = '{{secret}}';
+    navigator.clipboard.writeText(secret).then(() => {
+        alert('Secret key kopyalandı!');
+    }).catch(err => {
+        console.error('Kopyalama hatası:', err);
+    });
+}
+
+// Verify 2FA Form Submission
+document.getElementById('verify-2fa-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    try {
+        showLoading();
+        const response = await fetch('/admin/verify-2fa', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('2FA başarıyla etkinleştirildi!', 'success');
+            setTimeout(() => {
+                window.location.href = '/admin/settings';
+            }, 2000);
+        } else {
+            showToast(result.message || 'Doğrulama başarısız oldu', 'error');
+        }
+    } catch (error) {
+        console.error('Error verifying 2FA:', error);
+        showToast('Doğrulama sırasında hata oluştu', 'error');
+    } finally {
+        hideLoading();
+    }
+});
+</script>

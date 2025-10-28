@@ -1,0 +1,61 @@
+<!-- Error Page -->
+<section class="min-h-screen bg-gradient-to-br from-holiday-red to-holiday-yellow flex items-center justify-center">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+        <!-- Error Icon -->
+        <div class="w-32 h-32 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-8">
+            <i class="fas fa-server text-6xl"></i>
+        </div>
+
+        <!-- Error Code -->
+        <h1 class="text-8xl md:text-9xl font-bold mb-4">500</h1>
+
+        <!-- Error Message -->
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">Sunucu Hatası</h2>
+        <p class="text-xl text-red-100 mb-8 max-w-2xl mx-auto">
+            Üzgünüz, sunucumuzda bir hata oluştu. 
+            Teknik ekibimiz sorunu çözmek için çalışıyor.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/" class="btn-holiday bg-white text-holiday-red hover:bg-gray-100">
+                <i class="fas fa-home mr-2"></i>Ana Sayfaya Dön
+            </a>
+            <button onclick="location.reload()" class="btn-holiday border-2 border-white text-white hover:bg-white hover:text-holiday-red">
+                <i class="fas fa-sync-alt mr-2"></i>Sayfayı Yenile
+            </button>
+        </div>
+
+        <!-- Help Section -->
+        <div class="mt-16 bg-white bg-opacity-10 rounded-xl p-8">
+            <h3 class="text-xl font-semibold mb-4">Ne Yapabilirsiniz?</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">
+                        <i class="fas fa-clock mr-2"></i>Bekleyin
+                    </h4>
+                    <p class="text-red-100 text-sm">
+                        Genellikle bu tür hatalar geçicidir. Birkaç dakika bekleyip tekrar deneyin.
+                    </p>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">
+                        <i class="fas fa-envelope mr-2"></i>İletişime Geçin
+                    </h4>
+                    <p class="text-red-100 text-sm">
+                        Sorun devam ederse bizimle iletişime geçin. 
+                        <a href="/iletisim" class="underline hover:no-underline">İletişim sayfası</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Details (Development Only) -->
+        {{#if error}}
+        <div class="mt-8 bg-black bg-opacity-50 rounded-lg p-6 text-left">
+            <h4 class="font-semibold mb-4">Hata Detayları (Geliştirme Modu)</h4>
+            <pre class="text-sm text-gray-300 overflow-auto">{{json error}}</pre>
+        </div>
+        {{/if}}
+    </div>
+</section>

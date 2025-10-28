@@ -1,0 +1,100 @@
+<!-- Settings Page -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Ayarlar</h1>
+    <p class="text-gray-600">Hesap ayarlarını yönetin</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Settings Navigation -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <nav class="space-y-2">
+                <a href="#" class="flex items-center px-4 py-3 bg-holiday-blue text-white rounded-lg">
+                    <i class="fas fa-user mr-3"></i>Profil Bilgileri
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-lock mr-3"></i>Şifre Değiştir
+                </a>
+                <a href="/admin/setup-2fa" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-shield-alt mr-3"></i>2FA Kurulumu
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Profile Settings -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">Profil Bilgileri</h3>
+            
+            <form class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ad</label>
+                        <input type="text" value="{{admin.firstName}}" class="w-full form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Soyad</label>
+                        <input type="text" value="{{admin.lastName}}" class="w-full form-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">E-posta</label>
+                    <input type="email" value="{{admin.email}}" class="w-full form-input">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Kullanıcı Adı</label>
+                    <input type="text" value="{{admin.username}}" class="w-full form-input" readonly>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Rol</label>
+                    <input type="text" value="{{admin.role}}" class="w-full form-input bg-gray-100" readonly>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="btn-holiday">
+                        <i class="fas fa-save mr-2"></i>Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2FA Status -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">İki Faktörlü Doğrulama (2FA)</h3>
+            
+            {{#if admin.twoFactorEnabled}}
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                    <span class="text-green-800 font-medium">2FA Etkin</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">
+                Hesabınız iki faktörlü doğrulama ile korunuyor.
+            </p>
+            {{else}}
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-2"></i>
+                    <span class="text-yellow-800 font-medium">2FA Etkin Değil</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">
+                Hesabınızı daha güvenli hale getirmek için 2FA kurulumu yapmanız önerilir.
+            </p>
+            {{/if}}
+
+            <a href="/admin/setup-2fa" class="btn-holiday block text-center">
+                {{#if admin.twoFactorEnabled}}
+                <i class="fas fa-edit mr-2"></i>2FA Ayarlarını Düzenle
+                {{else}}
+                <i class="fas fa-shield-alt mr-2"></i>2FA Kurulumu Yap
+                {{/if}}
+            </a>
+        </div>
+    </div>
+</div>

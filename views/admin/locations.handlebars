@@ -1,0 +1,111 @@
+<!-- Locations Management -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Lokasyon Yönetimi</h1>
+    <p class="text-gray-600">Lokasyonları görüntüleyin ve yönetin</p>
+</div>
+
+<!-- Filter Section -->
+<div class="mb-6 bg-white rounded-xl shadow-sm p-4">
+    <form method="GET" class="flex space-x-4">
+        <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Şehir Filtrele</label>
+            <select name="city" class="w-full form-select">
+                <option value="">Tüm Şehirler</option>
+                {{#each cities}}
+                <option value="{{this}}" {{#if (eq this ../selectedCity)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+            </select>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="btn-holiday">
+                <i class="fas fa-search mr-2"></i>Filtrele
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Locations Table -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table id="locationsTable" class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasyon</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Yoğunluk</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Katkı Sayısı</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Son Güncelleme</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {{#each locations}}
+                <tr data-id="{{_id}}">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">{{locationString}}</div>
+                        <div class="text-sm text-gray-500">{{city}} - {{district}}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
+                            {{#if (eq averageDensity 'sakin')}}Sakin{{/if}}{{#if (eq averageDensity 'orta')}}Orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}Kalabalık{{/if}}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{totalContributions}}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{formatDate updatedAt}}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 actions">
+                        <div class="flex space-x-2">
+                            <button onclick="viewLocation('{{_id}}')" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+                                <i class="fas fa-eye mr-1"></i>Görüntüle
+                            </button>
+                            <button onclick="editLocation('{{_id}}')" class="px-3 py-1 bg-yellow-500 text-white rounded text-sm hover:bg-yellow-600">
+                                <i class="fas fa-edit mr-1"></i>Düzenle
+                            </button>
+                            <button onclick="deleteLocation('{{_id}}')" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
+                                <i class="fas fa-trash mr-1"></i>Sil
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="5" class="px-6 py-8 text-center">
+                        <i class="fas fa-map text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-500">Henüz lokasyon bulunmuyor</p>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {{#if pagination.pages}}
+    <div class="px-6 py-4 border-t border-gray-200">
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-600">
+                Toplam {{pagination.total}} kayıt
+            </div>
+            <div class="flex space-x-2">
+                {{#if (gt pagination.page 1)}}
+                <a href="?page={{subtract pagination.page 1}}{{#if selectedCity}}&city={{selectedCity}}{{/if}}" class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {{/if}}
+                
+                <span class="px-3 py-2 text-sm font-medium text-holiday-blue bg-blue-50 border border-holiday-blue rounded-md">
+                    {{pagination.page}}
+                </span>
+                
+                {{#if (lt pagination.page pagination.pages)}}
+                <a href="?page={{add pagination.page 1}}{{#if selectedCity}}&city={{selectedCity}}{{/if}}" class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+    {{/if}}
+</div>

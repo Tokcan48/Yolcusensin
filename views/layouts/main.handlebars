@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if title}}{{title}} - {{/if}}Yolcu Sensin</title>
+    <meta name="description" content="Tatilcilerin yoğunluk durumunu gösteren interaktif harita uygulaması">
+    <meta name="keywords" content="tatil, harita, yoğunluk, turizm, tatilci">
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="{{#if title}}{{title}} - {{/if}}Yolcu Sensin">
+    <meta property="og:description" content="Tatilcilerin yoğunluk durumunu gösteren interaktif harita uygulaması">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{currentUrl}}">
+    <meta property="og:image" content="/images/og-image.jpg">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{#if title}}{{title}} - {{/if}}Yolcu Sensin">
+    <meta name="twitter:description" content="Tatilcilerin yoğunluk durumunu gösteren interaktif harita uygulaması">
+    <meta name="twitter:image" content="/images/og-image.jpg">
+    
+    <script>
+        // TailwindCSS konfigürasyonu
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'holiday-blue': '#3B82F6',
+                        'holiday-green': '#22C55E',
+                        'holiday-yellow': '#EAB308',
+                        'holiday-red': '#F87171',
+                        'holiday-purple': '#A78BFA',
+                        'holiday-pink': '#F472B6'
+                    },
+                    fontFamily: {
+                        'holiday': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-sky-100 via-blue-100 to-indigo-100 min-h-screen font-holiday">
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50 hidden">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-holiday-blue"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-lg flex items-center justify-center">
+                            <i class="fas fa-map-marked-alt text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-800">Yolcu Sensin</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'home')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-home mr-1"></i>Anasayfa
+                    </a>
+                    <a href="/harita" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'map')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-map mr-1"></i>Harita
+                    </a>
+                    <a href="/oteller" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'hotels')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-hotel mr-1"></i>Oteller
+                    </a>
+                    <a href="/yemek-yerleri" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'restaurants')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-utensils mr-1"></i>Yemek Yerleri
+                    </a>
+                    <a href="/bolgeler" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'regions')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-map-marker-alt mr-1"></i>Bölgeler
+                    </a>
+                    <a href="/hakkimizda" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'about')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-info-circle mr-1"></i>Hakkımızda
+                    </a>
+                    <a href="/iletisim" class="text-gray-700 hover:text-holiday-blue transition-colors duration-200 {{#if (eq currentPage 'contact')}}text-holiday-blue font-semibold{{/if}}">
+                        <i class="fas fa-envelope mr-1"></i>İletişim
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-holiday-blue focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-200 hidden">
+            <div class="px-4 py-2 space-y-2">
+                <a href="/" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'home')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-home mr-2"></i>Anasayfa
+                </a>
+                <a href="/harita" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'map')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-map mr-2"></i>Harita
+                </a>
+                <a href="/oteller" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'hotels')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-hotel mr-2"></i>Oteller
+                </a>
+                <a href="/yemek-yerleri" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'restaurants')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-utensils mr-2"></i>Yemek Yerleri
+                </a>
+                <a href="/bolgeler" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'regions')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Bölgeler
+                </a>
+                <a href="/hakkimizda" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'about')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-info-circle mr-2"></i>Hakkımızda
+                </a>
+                <a href="/iletisim" class="block px-3 py-2 text-gray-700 hover:text-holiday-blue hover:bg-gray-50 rounded-md transition-colors duration-200 {{#if (eq currentPage 'contact')}}text-holiday-blue font-semibold bg-blue-50{{/if}}">
+                    <i class="fas fa-envelope mr-2"></i>İletişim
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {{{body}}}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Logo ve Açıklama -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-lg flex items-center justify-center">
+                            <i class="fas fa-map-marked-alt text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold">Yolcu Sensin</span>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Tatilcilerin yoğunluk durumunu gösteren interaktif harita uygulaması. 
+                        Gerçek zamanlı verilerle tatil planlarınızı optimize edin.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hızlı Linkler -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Hızlı Linkler</h3>
+                    <ul class="space-y-2">
+                        <li><a href="/" class="text-gray-300 hover:text-white transition-colors duration-200">Anasayfa</a></li>
+                        <li><a href="/harita" class="text-gray-300 hover:text-white transition-colors duration-200">Harita</a></li>
+                        <li><a href="/bolgeler" class="text-gray-300 hover:text-white transition-colors duration-200">Bölgeler</a></li>
+                        <li><a href="/hakkimizda" class="text-gray-300 hover:text-white transition-colors duration-200">Hakkımızda</a></li>
+                        <li><a href="/iletisim" class="text-gray-300 hover:text-white transition-colors duration-200">İletişim</a></li>
+                    </ul>
+                </div>
+
+                <!-- İletişim -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">İletişim</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fas fa-envelope mr-2"></i>info@yolcusensin.com</li>
+                        <li><i class="fas fa-phone mr-2"></i>+90 (212) 123 45 67</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i>İstanbul, Türkiye</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Yolcu Sensin. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/main.js"></script>
+    
+    <!-- Success/Error Messages -->
+    {{#if success}}
+    <div id="success-message" class="fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>{{success}}</span>
+        </div>
+    </div>
+    {{/if}}
+    
+    {{#if error}}
+    <div id="error-message" class="fixed top-20 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span>{{error}}</span>
+        </div>
+    </div>
+    {{/if}}
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Auto-hide messages
+        setTimeout(function() {
+            const successMsg = document.getElementById('success-message');
+            const errorMsg = document.getElementById('error-message');
+            if (successMsg) successMsg.style.display = 'none';
+            if (errorMsg) errorMsg.style.display = 'none';
+        }, 5000);
+
+        // Loading spinner functions
+        function showLoading() {
+            document.getElementById('loading-spinner').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-spinner').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

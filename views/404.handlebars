@@ -1,0 +1,48 @@
+<!-- Error Page -->
+<section class="min-h-screen bg-gradient-to-br from-holiday-blue to-holiday-purple flex items-center justify-center">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+        <!-- Error Icon -->
+        <div class="w-32 h-32 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-8">
+            <i class="fas fa-exclamation-triangle text-6xl"></i>
+        </div>
+
+        <!-- Error Code -->
+        <h1 class="text-8xl md:text-9xl font-bold mb-4">404</h1>
+
+        <!-- Error Message -->
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">Sayfa Bulunamadı</h2>
+        <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+            Aradığınız sayfa mevcut değil veya taşınmış olabilir. 
+            Lütfen URL'yi kontrol edin veya ana sayfaya dönün.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/" class="btn-holiday bg-white text-holiday-blue hover:bg-gray-100">
+                <i class="fas fa-home mr-2"></i>Ana Sayfaya Dön
+            </a>
+            <a href="/harita" class="btn-holiday border-2 border-white text-white hover:bg-white hover:text-holiday-blue">
+                <i class="fas fa-map mr-2"></i>Haritayı Görüntüle
+            </a>
+        </div>
+
+        <!-- Help Section -->
+        <div class="mt-16 bg-white bg-opacity-10 rounded-xl p-8">
+            <h3 class="text-xl font-semibold mb-4">Yardımcı Linkler</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="/harita" class="flex items-center justify-center p-4 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-all duration-200">
+                    <i class="fas fa-map-marked-alt mr-2"></i>
+                    <span>Yoğunluk Haritası</span>
+                </a>
+                <a href="/bolgeler" class="flex items-center justify-center p-4 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-all duration-200">
+                    <i class="fas fa-map-marker-alt mr-2"></i>
+                    <span>Bölgeler</span>
+                </a>
+                <a href="/iletisim" class="flex items-center justify-center p-4 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-all duration-200">
+                    <i class="fas fa-envelope mr-2"></i>
+                    <span>İletişim</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

@@ -116,7 +116,9 @@
                     </div>
                     <div class="ml-3">
                         <p class="text-sm font-medium text-gray-800">{{locationString}}</p>
+                        {{#if createdAt}}
                         <p class="text-xs text-gray-500">{{formatDate createdAt}}</p>
+                        {{/if}}
                     </div>
                 </div>
                 <div class="flex items-center space-x-2">

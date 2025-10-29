@@ -109,7 +109,9 @@ const locationSchema = new mongoose.Schema({
     default: Date.now
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
 });
 
 // Index'ler
@@ -195,11 +197,17 @@ locationSchema.statics.getHeatmapData = async function() {
 };
 
 locationSchema.statics.getPopularLocations = async function(limit = 20) {
-  return this.find({ isActive: true })
+  const locations = await this.find({ isActive: true })
     .sort({ 'densityData.lastUpdated': -1 })
-    .limit(limit)
-    .select('city district neighborhood densityData averageDensity totalContributions')
-    .lean();
+    .limit(limit);
+  
+  // Virtual field'ları dahil etmek için toObject kullan
+  return locations.map(loc => {
+    const obj = loc.toObject({ virtuals: true });
+    // _id'yi id'ye çevir
+    obj.id = obj._id.toString();
+    return obj;
+  });
 };
 
 module.exports = mongoose.model('Location', locationSchema);

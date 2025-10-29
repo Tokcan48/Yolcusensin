@@ -33,12 +33,23 @@ const contributionLimiter = createRateLimit(
     'Saatlik katkı limitiniz dolmuştur, lütfen daha sonra tekrar deneyin.'
 );
 
-// Admin rate limiting
-const adminLimiter = createRateLimit(
-    15 * 60 * 1000, // 15 minutes
-    20, // limit each IP to 20 requests per windowMs
-    'Admin paneli rate limit aşıldı.'
-);
+// Admin rate limiting - Çok artırıldı (admin paneli için yüksek limit)
+const adminLimiter = createRateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 500, // limit each IP to 500 requests per windowMs (çok yüksek limit)
+    message: { success: false, message: 'Admin paneli rate limit aşıldı, lütfen birkaç dakika bekleyin.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+    // Skip rate limiting for successful requests (sadece hata durumlarında limit uygula)
+    skip: (req) => {
+        // GET isteklerini skip et (sadece POST/PUT/DELETE için limit uygula)
+        return req.method === 'GET';
+    },
+    // Rate limit'i aşanlar için skip successful yanıtları
+    skipSuccessfulRequests: false,
+    // Rate limit'i aşanlar için skip failed yanıtları  
+    skipFailedRequests: false
+});
 
 // Validation middleware
 const validateRequest = (req, res, next) => {

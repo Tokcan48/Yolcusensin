@@ -229,8 +229,10 @@
                             <i class="fas fa-map-marker-alt text-white text-sm"></i>
                         </div>
                         <div class="ml-3">
-                            <h3 class="font-semibold text-gray-800">{{locationString}}</h3>
+                            <h3 class="font-semibold text-gray-800">{{#if locationString}}{{locationString}}{{else}}{{city}}{{/if}}</h3>
+                            {{#if createdAt}}
                             <p class="text-sm text-gray-500">{{formatDate createdAt}}</p>
+                            {{/if}}
                         </div>
                     </div>
                     <span class="px-3 py-1 rounded-full text-sm text-white {{#if (eq densityLevel 'sakin')}}density-sakin{{/if}}{{#if (eq densityLevel 'orta')}}density-orta{{/if}}{{#if (eq densityLevel 'kalabalik')}}density-kalabalik{{/if}}">
@@ -259,6 +261,7 @@
 {{/if}}
 
 <!-- Popular Locations Section -->
+{{#if popularLocations}}
 {{#if popularLocations.length}}
 <section class="py-16 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -267,7 +270,7 @@
                 Popüler Bölgeler
             </h2>
             <p class="text-lg text-gray-600">
-                En çok katkı alan tatil bölgeleri
+                Kullanıcı katkılarına göre en popüler tatil şehirleri
             </p>
         </div>
 
@@ -277,7 +280,7 @@
                 <div class="w-12 h-12 bg-gradient-to-r from-holiday-blue to-holiday-purple rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fas fa-map-marker-alt text-white"></i>
                 </div>
-                <h3 class="font-semibold text-gray-800 mb-2">{{locationString}}</h3>
+                <h3 class="font-semibold text-gray-800 mb-2">{{city}}</h3>
                 <div class="mb-3">
                     <span class="px-2 py-1 rounded text-xs text-white {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
                         {{#if (eq averageDensity 'sakin')}}Sakin{{/if}}{{#if (eq averageDensity 'orta')}}Orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}Kalabalık{{/if}}
@@ -289,6 +292,7 @@
         </div>
     </div>
 </section>
+{{/if}}
 {{/if}}
 
 <!-- Statistics Section -->

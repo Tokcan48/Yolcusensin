@@ -138,10 +138,12 @@ router.get('/', requireAuth, async (req, res) => {
         const todayAnalytics = await Analytics.getTodayAnalytics();
         
         // Get recent contributions
-        const recentContributions = await Contribution.find({ status: 'pending' })
+        const recentContributionsDocs = await Contribution.find({ status: 'pending' })
             .sort({ createdAt: -1 })
-            .limit(10)
-            .populate('location');
+            .limit(10);
+        
+        // Convert to objects with virtuals
+        const recentContributions = recentContributionsDocs.map(contrib => contrib.toObject({ virtuals: true }));
         
         // Get popular locations
         const popularLocations = await Location.getPopularLocations(5);
@@ -185,10 +187,13 @@ router.get('/contributions', requireAuth, async (req, res) => {
         const query = {};
         if (status) query.status = status;
         
-        const contributions = await Contribution.find(query)
+        const contributionsDocs = await Contribution.find(query)
             .sort({ createdAt: -1 })
             .limit(limit * 1)
             .skip((page - 1) * limit);
+        
+        // Convert to objects with virtuals
+        const contributions = contributionsDocs.map(contrib => contrib.toObject({ virtuals: true }));
         
         const total = await Contribution.countDocuments(query);
         
@@ -264,11 +269,20 @@ router.get('/locations', requireAuth, async (req, res) => {
         const total = await Location.countDocuments(query);
         const cities = await Location.distinct('city');
         
+        // Virtual field'ları dahil etmek için toObject ile dönüştür
+        const locationsData = locations.map(loc => {
+            const locObj = loc.toObject({ virtuals: true });
+            // ID'yi string'e çevir
+            locObj.id = loc._id.toString();
+            locObj._id = loc._id.toString();
+            return locObj;
+        });
+        
         res.render('admin/locations', {
             title: 'Lokasyon Yönetimi',
             layout: 'admin',
             admin: req.admin.toSafeJSON(),
-            locations,
+            locations: locationsData,
             cities,
             pagination: {
                 page: parseInt(page),
@@ -276,7 +290,8 @@ router.get('/locations', requireAuth, async (req, res) => {
                 total,
                 pages: Math.ceil(total / limit)
             },
-            selectedCity: city
+            selectedCity: city,
+            currentPage: 'locations'
         });
     } catch (error) {
         console.error('Locations management error:', error);
@@ -287,8 +302,73 @@ router.get('/locations', requireAuth, async (req, res) => {
             locations: [],
             cities: [],
             pagination: { page: 1, limit: 20, total: 0, pages: 0 },
-            selectedCity: null
+            selectedCity: null,
+            currentPage: 'locations'
         });
+    }
+});
+
+// Update location
+router.post('/locations/:id/update', requireAuth, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { city, district, neighborhood, coordinates, densityData } = req.body;
+        
+        const location = await Location.findById(id);
+        if (!location) {
+            return res.json({ success: false, message: 'Lokasyon bulunamadı' });
+        }
+        
+        // Update fields
+        if (city) location.city = city.trim();
+        if (district) location.district = district.trim();
+        if (neighborhood !== undefined) location.neighborhood = neighborhood ? neighborhood.trim() : undefined;
+        if (coordinates) {
+            location.coordinates = {
+                lat: coordinates.lat,
+                lng: coordinates.lng
+            };
+        }
+        if (densityData) {
+            location.densityData = {
+                sakin: densityData.sakin || 0,
+                orta: densityData.orta || 0,
+                kalabalik: densityData.kalabalik || 0,
+                lastUpdated: densityData.lastUpdated || new Date()
+            };
+        }
+        
+        await location.save();
+        
+        res.json({ 
+            success: true, 
+            message: 'Lokasyon başarıyla güncellendi',
+            data: location.toObject({ virtuals: true })
+        });
+    } catch (error) {
+        console.error('Update location error:', error);
+        res.json({ success: false, message: 'Güncelleme sırasında hata oluştu' });
+    }
+});
+
+// Delete location
+router.post('/locations/:id/delete', requireAuth, async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        const location = await Location.findById(id);
+        if (!location) {
+            return res.json({ success: false, message: 'Lokasyon bulunamadı' });
+        }
+        
+        // Soft delete - isActive'i false yap
+        location.isActive = false;
+        await location.save();
+        
+        res.json({ success: true, message: 'Lokasyon başarıyla silindi' });
+    } catch (error) {
+        console.error('Delete location error:', error);
+        res.json({ success: false, message: 'Silme sırasında hata oluştu' });
     }
 });
 

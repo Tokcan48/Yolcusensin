@@ -39,13 +39,16 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 {{#each locations}}
-                <tr data-id="{{_id}}">
+                <tr data-id="{{id}}">
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm font-medium text-gray-900">{{locationString}}</div>
-                        <div class="text-sm text-gray-500">{{city}} - {{district}}</div>
+                        <div class="text-sm text-gray-500">{{city}} - {{district}}{{#if neighborhood}} - {{neighborhood}}{{/if}}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 py-1 text-xs font-medium rounded-full {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full 
+                            {{#if (eq averageDensity 'sakin')}}bg-green-100 text-green-800{{/if}}
+                            {{#if (eq averageDensity 'orta')}}bg-yellow-100 text-yellow-800{{/if}}
+                            {{#if (eq averageDensity 'kalabalik')}}bg-red-100 text-red-800{{/if}}">
                             {{#if (eq averageDensity 'sakin')}}Sakin{{/if}}{{#if (eq averageDensity 'orta')}}Orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}Kalabalık{{/if}}
                         </span>
                     </td>
@@ -53,17 +56,17 @@
                         {{totalContributions}}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{formatDate updatedAt}}
+                        {{#if updatedAt}}{{formatDate updatedAt}}{{else}}-{{/if}}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 actions">
                         <div class="flex space-x-2">
-                            <button onclick="viewLocation('{{_id}}')" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+                            <button data-action="view" data-location-id="{{id}}" class="btn-view px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
                                 <i class="fas fa-eye mr-1"></i>Görüntüle
                             </button>
-                            <button onclick="editLocation('{{_id}}')" class="px-3 py-1 bg-yellow-500 text-white rounded text-sm hover:bg-yellow-600">
+                            <button data-action="edit" data-location-id="{{id}}" class="btn-edit px-3 py-1 bg-yellow-500 text-white rounded text-sm hover:bg-yellow-600">
                                 <i class="fas fa-edit mr-1"></i>Düzenle
                             </button>
-                            <button onclick="deleteLocation('{{_id}}')" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
+                            <button data-action="delete" data-location-id="{{id}}" class="btn-delete px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
                                 <i class="fas fa-trash mr-1"></i>Sil
                             </button>
                         </div>

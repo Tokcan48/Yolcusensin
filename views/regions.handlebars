@@ -43,7 +43,7 @@
 <!-- Locations Grid -->
 <section class="py-8 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {{#if locations.length}}
+        {{#if locations}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {{#each locations}}
             <div class="holiday-card bg-white rounded-xl p-6 border border-gray-200">
@@ -54,8 +54,10 @@
                             <i class="fas fa-map-marker-alt text-white"></i>
                         </div>
                         <div class="ml-3">
-                            <h3 class="font-semibold text-gray-800">{{locationString}}</h3>
+                            <h3 class="font-semibold text-gray-800">{{#if locationString}}{{locationString}}{{else}}{{city}} - {{district}}{{/if}}</h3>
+                            {{#if updatedAt}}
                             <p class="text-sm text-gray-500">{{formatDate updatedAt}}</p>
+                            {{/if}}
                         </div>
                     </div>
                     <span class="px-3 py-1 rounded-full text-sm text-white {{#if (eq averageDensity 'sakin')}}density-sakin{{/if}}{{#if (eq averageDensity 'orta')}}density-orta{{/if}}{{#if (eq averageDensity 'kalabalik')}}density-kalabalik{{/if}}">
@@ -128,13 +130,20 @@
                     <span class="text-sm text-gray-500">
                         <i class="fas fa-chart-bar mr-1"></i>{{totalContributions}} katkı
                     </span>
-                    <button onclick="viewLocationDetails('{{_id}}')" class="btn-holiday text-sm px-4 py-2">
+                    <button data-action="view-details" data-location-id="{{id}}" class="btn-holiday text-sm px-4 py-2">
                         <i class="fas fa-eye mr-1"></i>Detaylar
                     </button>
                 </div>
             </div>
             {{/each}}
         </div>
+        {{else}}
+        <div class="text-center py-12">
+            <i class="fas fa-map text-6xl text-gray-400 mb-4"></i>
+            <p class="text-xl text-gray-500 mb-2">Henüz lokasyon bulunmuyor</p>
+            <p class="text-gray-400">İlk katkıyı siz yaparak başlayın!</p>
+        </div>
+        {{/if}}
 
         <!-- Pagination -->
         <div class="mt-8 flex justify-center">
@@ -156,8 +165,9 @@
                 </button>
             </nav>
         </div>
-        {{else}}
-        <!-- Empty State -->
+
+        <!-- Empty State (for when locations array is empty) -->
+        {{#unless locations}}
         <div class="text-center py-16">
             <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fas fa-map-marker-alt text-4xl text-gray-400"></i>
@@ -174,7 +184,7 @@
                 <i class="fas fa-plus mr-2"></i>İlk Katkıyı Siz Yapın
             </a>
         </div>
-        {{/if}}
+        {{/unless}}
     </div>
 </section>
 

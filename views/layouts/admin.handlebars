@@ -10,7 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.js"></script>
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -128,10 +128,34 @@
                             </div>
                             
                             <!-- Notifications -->
-                            <button class="relative p-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-bell text-lg"></i>
-                                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-                            </button>
+                            <div class="relative">
+                                <button id="notificationBtn" class="relative p-2 text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-bell text-lg"></i>
+                                    <span id="notificationBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+                                </button>
+                                <!-- Notifications Dropdown -->
+                                <div id="notificationsDropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50">
+                                    <div class="p-4 border-b border-gray-200">
+                                        <div class="flex justify-between items-center">
+                                            <h3 class="text-lg font-semibold text-gray-800">Bildirimler</h3>
+                                            <button id="markAllReadBtn" class="text-sm text-holiday-blue hover:text-holiday-purple">
+                                                Tümünü okundu işaretle
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="notificationsList" class="max-h-96 overflow-y-auto">
+                                        <div class="p-4 text-center text-gray-500">
+                                            <i class="fas fa-bell-slash text-2xl mb-2 text-gray-400"></i>
+                                            <p>Henüz bildirim yok</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 border-t border-gray-200 text-center">
+                                        <a href="/admin/contributions?status=pending" class="text-sm text-holiday-blue hover:text-holiday-purple">
+                                            Tüm bildirimleri görüntüle
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -176,37 +200,8 @@
             if (successMsg) successMsg.style.display = 'none';
             if (errorMsg) errorMsg.style.display = 'none';
         }, 5000);
-
-        // Loading spinner functions
-        function showLoading() {
-            document.getElementById('loading-spinner').classList.remove('hidden');
-        }
-
-        function hideLoading() {
-            document.getElementById('loading-spinner').classList.add('hidden');
-        }
-
-        // Toast notification system
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            toast.className = `fixed top-20 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
-                type === 'success' ? 'bg-green-500' : 
-                type === 'error' ? 'bg-red-500' : 
-                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
-            } text-white`;
-            toast.innerHTML = `
-                <div class="flex items-center">
-                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} mr-2"></i>
-                    <span>${message}</span>
-                </div>
-            `;
-            
-            document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.remove();
-            }, 5000);
-        }
+        
+        // Not: showToast, showLoading, hideLoading fonksiyonları admin.js dosyasında tanımlı
     </script>
 </body>
 </html>

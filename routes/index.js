@@ -8,21 +8,144 @@ const middleware = require('../middleware');
 // Ana sayfa
 router.get('/', async (req, res) => {
     try {
-        // Son katkıları al
+        // Son katkıları al (artık toObject ile dönüyor)
         const recentContributions = await Contribution.getRecentContributions(10);
         
-        // Popüler lokasyonları al
-        const popularLocations = await Location.getPopularLocations(8);
+        // Popüler şehirleri al - önce Contribution'lardan, yoksa Location'lardan
+        let popularCities = [];
+        
+        // Önce onaylanmış katkılardan şehir bazlı verileri al
+        const contributionsByCity = await Contribution.aggregate([
+            { $match: { status: 'approved' } },
+            { $group: {
+                _id: '$city',
+                totalContributions: { $sum: 1 },
+                densityCounts: {
+                    $push: '$densityLevel'
+                }
+            }},
+            { $project: {
+                city: '$_id',
+                totalContributions: 1,
+                sakin: { 
+                    $size: { 
+                        $filter: { 
+                            input: '$densityCounts', 
+                            as: 'level', 
+                            cond: { $eq: ['$$level', 'sakin'] } 
+                        } 
+                    } 
+                },
+                orta: { 
+                    $size: { 
+                        $filter: { 
+                            input: '$densityCounts', 
+                            as: 'level', 
+                            cond: { $eq: ['$$level', 'orta'] } 
+                        } 
+                    } 
+                },
+                kalabalik: { 
+                    $size: { 
+                        $filter: { 
+                            input: '$densityCounts', 
+                            as: 'level', 
+                            cond: { $eq: ['$$level', 'kalabalik'] } 
+                        } 
+                    } 
+                }
+            }},
+            { $sort: { totalContributions: -1 } },
+            { $limit: 8 }
+        ]);
+        
+        // Eğer onaylanmış katkı varsa onları kullan
+        if (contributionsByCity.length > 0) {
+            popularCities = contributionsByCity;
+        } else {
+            // Yoksa Location verilerinden şehir bazlı toplam katkıları hesapla
+            const locationsByCity = await Location.aggregate([
+                { $match: { isActive: true } },
+                { $group: {
+                    _id: '$city',
+                    totalContributions: { 
+                        $sum: { 
+                            $add: [
+                                { $ifNull: ['$densityData.sakin', 0] },
+                                { $ifNull: ['$densityData.orta', 0] },
+                                { $ifNull: ['$densityData.kalabalik', 0] }
+                            ]
+                        }
+                    },
+                    sakin: { $sum: { $ifNull: ['$densityData.sakin', 0] } },
+                    orta: { $sum: { $ifNull: ['$densityData.orta', 0] } },
+                    kalabalik: { $sum: { $ifNull: ['$densityData.kalabalik', 0] } }
+                }},
+                { $sort: { totalContributions: -1 } },
+                { $limit: 8 }
+            ]);
+            
+            popularCities = locationsByCity.map(item => ({
+                city: item._id,
+                totalContributions: item.totalContributions,
+                sakin: item.sakin,
+                orta: item.orta,
+                kalabalik: item.kalabalik
+            }));
+        }
+        
+        // Ortalama yoğunluk hesapla ve formatla
+        const popularLocations = popularCities.map(city => {
+            const total = city.sakin + city.orta + city.kalabalik;
+            let averageDensity = 'orta';
+            if (total > 0) {
+                const sakinRatio = city.sakin / total;
+                const kalabalikRatio = city.kalabalik / total;
+                if (kalabalikRatio > 0.5) {
+                    averageDensity = 'kalabalik';
+                } else if (sakinRatio > 0.5) {
+                    averageDensity = 'sakin';
+                }
+            }
+            
+            // City adını al (city.city veya city._id'den)
+            const cityName = city.city || city._id || 'Bilinmeyen';
+            
+            return {
+                locationString: cityName,
+                city: cityName,
+                district: null,
+                neighborhood: null,
+                totalContributions: city.totalContributions || 0,
+                averageDensity: averageDensity,
+                densityData: {
+                    sakin: city.sakin || 0,
+                    orta: city.orta || 0,
+                    kalabalik: city.kalabalik || 0
+                }
+            };
+        });
         
         // Günlük istatistikleri al
-        const todayAnalytics = await Analytics.getTodayAnalytics();
+        let todayAnalytics = null;
+        try {
+            const analytics = await Analytics.getTodayAnalytics();
+            todayAnalytics = analytics ? analytics.toObject() : null;
+        } catch (analyticsError) {
+            console.error('Analytics hatası:', analyticsError);
+            todayAnalytics = null;
+        }
+        
+        // Debug log
+        console.log('📊 Popular Locations Count:', popularLocations.length);
+        console.log('📊 Popular Locations Data:', JSON.stringify(popularLocations.slice(0, 3), null, 2));
         
         res.render('index', {
             title: 'Anasayfa',
             currentPage: 'home',
             recentContributions,
             popularLocations,
-            todayAnalytics: todayAnalytics.toObject()
+            todayAnalytics
         });
     } catch (error) {
         console.error('Ana sayfa hatası:', error);
@@ -106,10 +229,24 @@ router.get('/bolgeler', async (req, res) => {
         
         let locations;
         if (city && district) {
-            locations = await Location.findByLocation(city, district);
-            locations = locations ? [locations] : [];
+            const location = await Location.findByLocation(city, district);
+            if (location) {
+                locations = [location.toObject({ virtuals: true })];
+                // _id'yi id'ye çevir
+                locations.forEach(loc => {
+                    loc.id = loc._id.toString();
+                });
+            } else {
+                locations = [];
+            }
         } else {
             locations = await Location.getPopularLocations(20);
+        }
+        
+        // Debug logları
+        console.log('📍 Bölgeler Sayfası - Lokasyon Sayısı:', locations.length);
+        if (locations.length > 0) {
+            console.log('📍 İlk Lokasyon Örneği:', JSON.stringify(locations[0], null, 2));
         }
         
         // Şehir listesi

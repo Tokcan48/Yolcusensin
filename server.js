@@ -25,10 +25,10 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdnjs.cloudflare.com", "https://unpkg.com"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://unpkg.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdnjs.cloudflare.com", "https://unpkg.com", "https://cdn.jsdelivr.net"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://unpkg.com", "https://cdn.jsdelivr.net"],
       imgSrc: ["'self'", "data:", "https:", "https://unpkg.com"],
-      connectSrc: ["'self'", "https://unpkg.com"],
+      connectSrc: ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
       fontSrc: ["'self'", "https:", "data:"],
     },
   },
@@ -79,10 +79,36 @@ app.engine('handlebars', engine({
   partialsDir: path.join(__dirname, 'views/partials'),
   helpers: {
     formatDate: (date) => {
-      return new Date(date).toLocaleDateString('tr-TR');
+      // Null, undefined, empty string kontrolü
+      if (!date || date === '' || date === null || date === undefined) {
+        return '';
+      }
+      
+      // String 'Invalid Date' kontrolü
+      if (typeof date === 'string' && (date.toLowerCase().includes('invalid') || date === 'Invalid Date')) {
+        return '';
+      }
+      
+      try {
+        const d = new Date(date);
+        // NaN kontrolü
+        if (isNaN(d.getTime())) {
+          return '';
+        }
+        return d.toLocaleDateString('tr-TR');
+      } catch (e) {
+        return '';
+      }
     },
     formatTime: (date) => {
-      return new Date(date).toLocaleTimeString('tr-TR');
+      if (!date) return '';
+      try {
+        const d = new Date(date);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('tr-TR');
+      } catch (e) {
+        return '';
+      }
     },
     eq: (a, b) => a === b,
     ne: (a, b) => a !== b,
@@ -90,6 +116,7 @@ app.engine('handlebars', engine({
     lt: (a, b) => a < b,
     and: (a, b) => a && b,
     or: (a, b) => a || b,
+    length: (arr) => Array.isArray(arr) ? arr.length : (arr ? 1 : 0),
     json: (context) => JSON.stringify(context),
     multiply: (a, b) => a * b,
     divide: (a, b) => b !== 0 ? a / b : 0,

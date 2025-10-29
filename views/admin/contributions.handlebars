@@ -51,7 +51,7 @@
                         {{#if placeName}}{{placeName}}{{else}}-{{/if}}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{formatDate createdAt}}
+                        {{#if createdAt}}{{formatDate createdAt}}{{else}}-{{/if}}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap status">
                         <span class="px-2 py-1 text-xs font-medium rounded-full {{#if (eq status 'pending')}}bg-yellow-100 text-yellow-800{{/if}}{{#if (eq status 'approved')}}bg-green-100 text-green-800{{/if}}{{#if (eq status 'rejected')}}bg-red-100 text-red-800{{/if}}">
@@ -61,10 +61,10 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 actions">
                         {{#if (eq status 'pending')}}
                         <div class="flex space-x-2">
-                            <button onclick="approveContribution('{{_id}}')" class="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600">
+                            <button data-action="approve" data-contribution-id="{{_id}}" class="btn-approve px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600">
                                 <i class="fas fa-check mr-1"></i>Onayla
                             </button>
-                            <button onclick="rejectContribution('{{_id}}')" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
+                            <button data-action="reject" data-contribution-id="{{_id}}" class="btn-reject px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">
                                 <i class="fas fa-times mr-1"></i>Reddet
                             </button>
                         </div>

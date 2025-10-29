@@ -80,7 +80,9 @@ const contributionSchema = new mongoose.Schema({
     default: Date.now
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
 });
 
 // Index'ler
@@ -145,10 +147,13 @@ contributionSchema.statics.getDensityStats = async function(city, district) {
 };
 
 contributionSchema.statics.getRecentContributions = async function(limit = 50) {
-  return this.find({ status: 'approved' })
+  const contributions = await this.find({ status: 'approved' })
     .sort({ createdAt: -1 })
     .limit(limit)
-    .select('city district neighborhood densityLevel placeName placeType createdAt');
+    .select('city district neighborhood densityLevel placeName placeType createdAt updatedAt');
+  
+  // Virtual field'ları dahil etmek için toObject kullan
+  return contributions.map(contrib => contrib.toObject({ virtuals: true }));
 };
 
 module.exports = mongoose.model('Contribution', contributionSchema);
